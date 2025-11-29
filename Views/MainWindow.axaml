@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Xadrez.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="800"
+        x:Class="Xadrez.Views.MainWindow"   
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/Chess_icon.png"
+        Title="Xadrez"
+        MinHeight="800" MinWidth="1000"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaToDecorationsHint="True"
+        WindowState="Normal">
+    <Grid RowDefinitions="40,*">
+        <Border DockPanel.Dock="Top" Background="Gray" Grid.Row="0" PointerPressed="Mover_o_App">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Image Grid.Column="0" Source="/Assets/Chess_icon.png" Width="27" Margin="6"/>
+                <TextBlock Grid.Column="1" Text="Xadrez" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="—" Padding="10" Click="minimizar" FontWeight="Bold" Background="gray" Foreground="Black"></Button>
+                    <Button Content="[]" Padding="10" Click="maximizar" FontWeight="Bold" Background="gray" Foreground="Black"></Button> 
+                    <Button Content="X" Padding="10" Click="sair" FontWeight="Bold" Background="gray" Foreground="Black"></Button> 
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Border Background="Gray" Grid.Row="1">
+            <Grid ColumnDefinitions="Auto, Auto" HorizontalAlignment="Center">
+                <TextBlock Text="Vez do jogador Branco" HorizontalAlignment="Center" FontSize="30" FontFamily="Bold" Name="texto_para_ver_quem_joga"/>
+                <Canvas Height="624" Width="624" Background="White" Grid.Column="0" Margin="20" Name="colocal_colocar">
+                    
+                </Canvas>
+                <StackPanel Background="Brown" Grid.Column="1" Margin="20" Width="300">
+                    <Button Content="Reniciar partida" Padding="10" Click="sair" FontWeight="Bold" Background="gray" Foreground="Black" HorizontalAlignment="Center"></Button> 
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

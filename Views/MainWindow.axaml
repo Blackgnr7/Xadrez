@@ -31,7 +31,7 @@
                     
                 </Canvas>
                 <StackPanel Background="Brown" Grid.Column="1" Margin="20" Width="300">
-                    <Button Content="Reniciar partida" Padding="10" Click="sair" FontWeight="Bold" Background="gray" Foreground="Black" HorizontalAlignment="Center"></Button> 
+                    <Button Content="Reniciar partida" Padding="10" FontWeight="Bold" Background="gray" Foreground="Black" HorizontalAlignment="Center" Name="Reniciar"></Button> 
                 </StackPanel>
             </Grid>
         </Border>

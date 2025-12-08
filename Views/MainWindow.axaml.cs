@@ -3,27 +3,64 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
 using System;
 using System.Linq;
-using Avalonia.VisualTree;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia;
+using System.Net.Http;
 using System.Threading.Tasks;
-using Avalonia.OpenGL.Egl;
+using System.Text.Json;
+using System.Net.Http.Json;
+using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace Xadrez.Views;
 
 public partial class MainWindow : Window
 {
+    private HttpClient _httpClient;
     private Image? peça;
     private String? ultimo_clickado;
     private String? Nomedessaporra;
     private bool tem = false;
+
     public MainWindow()
     {
+        _httpClient = new HttpClient();
+        _httpClient.BaseAddress = new Uri("http://127.0.0.1:5000");
         InitializeComponent();
+        //criar o tabuleiro pela as funções
         Creator_tabuleiro();
+        //colocar a função dentro dele
+        Reniciar.Click += RestartButton_Click;
+    }
+    //usado para reniciar o sistema quando o jogador quiser
+    private void RestartButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Garante que o lifetime é do tipo desktop para acessar Shutdown()
+        if (Application.Current.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktopLifetime)
+        {
+            // 1. Obtém o caminho do executável atual
+            string executablePath = Environment.ProcessPath;
+
+            if (!string.IsNullOrEmpty(executablePath))
+            {
+                // 2. Inicia um novo processo do mesmo executável
+                Process.Start(executablePath);
+
+                // 3. Fecha o processo atual
+                desktopLifetime.Shutdown();
+            }
+            else
+            {
+                // Tratar erro ou logar se o caminho do executável não puder ser encontrado
+                Console.WriteLine("Não foi possível encontrar o caminho do executável para reiniciar.");
+            }
+        }
     }
     //ele vai ser usado para os rounds de que eles são e falar quem ganho
-    public bool Rounds(object? sender, String tipo, String acabo, bool mudar)
+    public async Task<bool> Rounds(object? sender, String tipo, String acabo, bool mudar)
     {
         //tudo bem não vai explodir pelo menos não aqui
         String quem = texto_para_ver_quem_joga.Text.Substring(15);
@@ -33,7 +70,114 @@ public partial class MainWindow : Window
             {
                 if (quem == "Branco")
                 {
-                    texto_para_ver_quem_joga.Text = "Vez do jogador Preto";
+                    texto_para_ver_quem_joga.Text = "Vez do jogador Bot";
+                    var minimap = new List<List<int>>();
+                    //pegando os dados de todas as casas pelo For 2 times
+                    for (int i = 0; i < 8; i++)
+                    {
+                        var linha = new List<int>();
+                        for (int j = 0; j < 8; j++)
+                        {
+                            foreach (var canva in colocal_colocar.Children.OfType<Canvas>())
+                            {
+                                if (canva.Name == $"x{j}y{i}")
+                                {
+                                    if (canva.Children.Count > 0)
+                                    {
+                                        foreach (var child in canva.Children.OfType<Image>())
+                                        {
+                                            //tudo bem não vai explodir pelo menos não aqui
+                                            String nome_da_peça = child.Name.Split(",")[0];
+                                            if (child.Name.Split(",")[1] == "branco")
+                                            {
+                                                var nome_das_peças = new List<String> { "peão", "cavalo", "bispo", "torre", "rainha", "rei" };
+                                                int possibilidade = -1;
+                                                foreach (string test in nome_das_peças)
+                                                {
+                                                    if (test.ToLower() == nome_da_peça.ToLower())
+                                                    {
+                                                        linha.Add(possibilidade);
+                                                    }
+                                                    else { --possibilidade; }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                var nome_das_peças = new List<String> { "peão", "cavalo", "bispo", "torre", "rainha", "rei" };
+                                                int possibilidade = 1;
+                                                foreach (string test in nome_das_peças)
+                                                {
+                                                    if (test.ToLower() == nome_da_peça.ToLower())
+                                                    {
+                                                        linha.Add(possibilidade);
+                                                    }
+                                                    else { ++possibilidade; }
+                                                }
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        linha.Add(0);
+                                    }
+                                }
+                            }
+                        }
+                        minimap.Add(linha);
+                    }
+                    try
+                    {
+                        List<string> stringsInternas = minimap.Select(innerList => string.Join(",", innerList)).ToList();
+                        // O método PostAsJsonAsync define automaticamente o Content-Type como application/json
+                        HttpResponseMessage response = await _httpClient.PostAsJsonAsync("/IA_Final", minimap);
+                        // Garante que a resposta foi bem-sucedida (status code 2xx)
+                        response.EnsureSuccessStatusCode();
+                        // Opcional: lê e exibe a resposta do servidor FastAPI
+                        string respostaServidor = await response.Content.ReadAsStringAsync();
+                        using (JsonDocument document = JsonDocument.Parse(respostaServidor))
+                        {
+                            JsonElement root = document.RootElement;
+                            string status = root.GetProperty("Decisao").GetString();
+                            string posição_atual = status.Split("to")[0].Trim();
+                            string posição_para_colocar = status.Split("to")[1].Trim();
+                            Console.WriteLine("deu certo");
+                            foreach (var imagens in colocal_colocar.GetVisualDescendants().OfType<Image>())
+                            {
+                                if (imagens.Tag as String == posição_atual.Split(",")[1])
+                                {
+                                    Console.WriteLine("deu certo1");
+                                    foreach (var canvas1 in colocal_colocar.Children.OfType<Canvas>())
+                                    {
+                                        Console.WriteLine("deu certo2");
+                                        if (canvas1.Name == posição_atual.Split(",")[1])
+                                        {
+                                            Console.WriteLine("deu certo3");
+                                            canvas1.Children.Remove(imagens);   
+                                            foreach (var canvas in colocal_colocar.Children.OfType<Canvas>())
+                                            {
+                                                if (canvas.Name == posição_para_colocar)
+                                                {
+                                                    Console.WriteLine("deu certo4");
+                                                    imagens.Tag = canvas.Name;
+                                                    canvas.Children.Clear();
+                                                    canvas.Children.Add(imagens);
+                                                    break;
+                                                }
+                                            }
+                                            break;
+                                        }
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+                        texto_para_ver_quem_joga.Text = "Vez do jogador Branco";
+                    }
+                    catch (HttpRequestException e)
+                    {
+                        Console.WriteLine($"\nExceção na requisição: {e.Message}");
+                        texto_para_ver_quem_joga.Text = "Vez do jogador Branco";
+                    }
                 }
                 else
                 {
@@ -80,7 +224,7 @@ public partial class MainWindow : Window
     }
 
     // mover peças do xadrez e da a localidade para os jogadores
-    public void mover_peças(object? sender, PointerPressedEventArgs e)
+    public async void mover_peças(object? sender, PointerPressedEventArgs e)
     {
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
@@ -121,7 +265,7 @@ public partial class MainWindow : Window
                     matar_as_peças(sender, tag);
                     return;
                 }
-                bool pode_mover_ou_não = Rounds(sender, test.Name.Split(",")[1], "não", false);
+                bool pode_mover_ou_não = await Rounds(sender, test.Name.Split(",")[1], "não", false);
                 if (pode_mover_ou_não == false)
                 {
                     return;
@@ -891,16 +1035,16 @@ public partial class MainWindow : Window
                             {
                                 if (Canvas.Name == oi.Name)
                                 {
+                                    imagens.Tag = $"{oi.Name}";
+                                    Canvas.Children.Add(imagens);
                                     if (tem)
                                     {
-                                        Rounds(sender, imagens.Name.Split(",")[1], "sim", false);
+                                        await Rounds(sender, imagens.Name.Split(",")[1], "sim", false);
                                     }
                                     else
                                     {
-                                        Rounds(sender, imagens.Name.Split(",")[1], "não", true);
+                                        await Rounds(sender, imagens.Name.Split(",")[1], "não", true);
                                     }
-                                    imagens.Tag = $"{oi.Name}";
-                                    Canvas.Children.Add(imagens);
                                 }
                                 if (Canvas.Background == Brushes.Aqua)
                                 {

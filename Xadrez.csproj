@@ -6,6 +6,12 @@
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Habilita a publicação com tudo incluído -->
+    <SelfContained>true</SelfContained>
+    <!-- Publica o aplicativo em um único arquivo executável -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <!-- Define a plataforma de destino. Exemplo para Windows 64-bit -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
 
   <ItemGroup>

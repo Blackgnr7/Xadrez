@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using System;
 using System.Linq;
 using Avalonia.Controls.ApplicationLifetimes;
+using NetCoreAudio;
 using Avalonia;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -20,6 +21,7 @@ namespace Xadrez.Views;
 public partial class MainWindow : Window
 {
     private HttpClient _httpClient;
+    private readonly Player _player = new Player();
     private Image? peça;
     private String? ultimo_clickado;
     private String? Nomedessaporra;
@@ -140,27 +142,23 @@ public partial class MainWindow : Window
                             string status = root.GetProperty("Decisao").GetString();
                             string posição_atual = status.Split("to")[0].Trim();
                             string posição_para_colocar = status.Split("to")[1].Trim();
-                            Console.WriteLine("deu certo");
                             foreach (var imagens in colocal_colocar.GetVisualDescendants().OfType<Image>())
                             {
                                 if (imagens.Tag as String == posição_atual.Split(",")[1])
                                 {
-                                    Console.WriteLine("deu certo1");
                                     foreach (var canvas1 in colocal_colocar.Children.OfType<Canvas>())
                                     {
-                                        Console.WriteLine("deu certo2");
                                         if (canvas1.Name == posição_atual.Split(",")[1])
                                         {
-                                            Console.WriteLine("deu certo3");
-                                            canvas1.Children.Remove(imagens);   
+                                            canvas1.Children.Remove(imagens);
                                             foreach (var canvas in colocal_colocar.Children.OfType<Canvas>())
                                             {
                                                 if (canvas.Name == posição_para_colocar)
                                                 {
-                                                    Console.WriteLine("deu certo4");
                                                     imagens.Tag = canvas.Name;
                                                     canvas.Children.Clear();
                                                     canvas.Children.Add(imagens);
+                                                    await _player.Play("C:/Users/User/Desktop/Projetos/C#/Avalonia/Xadrez/Assets/knocking-on-the-board-158172.mp3");
                                                     break;
                                                 }
                                             }
@@ -192,6 +190,7 @@ public partial class MainWindow : Window
         }
         else
         {
+            await _player.Play("C:/Users/User/Desktop/Projetos/C#/Avalonia/Xadrez/Assets/knocking-on-the-board-158172.mp3");
             texto_para_ver_quem_joga.Text = $"{quem} ganho o jogo";
             colocal_colocar.IsHitTestVisible = false;
             return false;

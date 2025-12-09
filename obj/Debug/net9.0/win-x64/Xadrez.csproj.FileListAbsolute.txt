@@ -233,3 +233,6 @@ c:\Users\User\Desktop\Projetos\C#\Avalonia\Xadrez\obj\Debug\net9.0\win-x64\refin
 c:\Users\User\Desktop\Projetos\C#\Avalonia\Xadrez\obj\Debug\net9.0\win-x64\Xadrez.pdb
 C:\Users\User\Desktop\Projetos\C#\Avalonia\Xadrez\obj\Debug\net9.0\win-x64\Xadrez.genruntimeconfig.cache
 C:\Users\User\Desktop\Projetos\C#\Avalonia\Xadrez\obj\Debug\net9.0\win-x64\ref\Xadrez.dll
+c:\Users\User\Desktop\Projetos\C#\Avalonia\Xadrez\bin\Debug\net9.0\win-x64\NetCoreAudio.dll
+c:\Users\User\Desktop\Projetos\C#\Avalonia\Xadrez\bin\Debug\net9.0\win-x64\LibVLCSharp.dll
+c:\Users\User\Desktop\Projetos\C#\Avalonia\Xadrez\bin\Debug\net9.0\win-x64\LibVLCSharp.Avalonia.dll

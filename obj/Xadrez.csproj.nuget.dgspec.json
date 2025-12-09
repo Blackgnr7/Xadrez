@@ -68,11 +68,19 @@
               "target": "Package",
               "version": "[8.2.1, )"
             },
+            "LibVLCSharp.Avalonia": {
+              "target": "Package",
+              "version": "[3.9.5, )"
+            },
             "Microsoft.NET.ILLink.Tasks": {
               "suppressParent": "All",
               "target": "Package",
               "version": "[9.0.9, )",
               "autoReferenced": true
+            },
+            "NetCoreAudio": {
+              "target": "Package",
+              "version": "[2.0.0, )"
             }
           },
           "imports": [
